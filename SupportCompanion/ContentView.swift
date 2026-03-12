@@ -150,6 +150,8 @@ struct ContentView: View {
             selectedItem = items.first(where: { $0.id == "Company Portal" })
         case "knowledgebase":
             selectedItem = items.first(where: { $0.id == Constants.Navigation.knowledgeBase })
+        case "ramalerts":
+            selectedItem = items.first(where: { $0.id == Constants.Navigation.ramAlerts })
         case "markdown":
             selectedItem = items.first(where: { $0.id == appState.preferences.markdownMenuLabel })
         default:
@@ -196,6 +198,113 @@ struct ContentView: View {
             }
         }
         .onHoverEffect(item)
+    }
+}
+
+struct RamAlertsSectionView: View {
+    @EnvironmentObject var appState: AppStateManager
+
+    private var percentageText: String {
+        "\(String(format: "%.1f", appState.ramUsagePercentage))%"
+    }
+
+    private var statusColor: Color {
+        appState.ramUsagePercentage >= appState.preferences.ramAlertThreshold ? .red : .ScGreen
+    }
+
+    private var formattedLastAlertDate: String {
+        guard let date = appState.lastRAMAlertDate else {
+            return Constants.RamAlerts.noAlertsYet
+        }
+
+        return date.formatted(date: .abbreviated, time: .shortened)
+    }
+
+    var body: some View {
+        ScrollView {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 300), alignment: .top)]) {
+                ScCard(title: Constants.RamAlerts.cardTitle, titleImageName: "memorychip.fill") {
+                    VStack(alignment: .leading, spacing: 12) {
+                        ProgressView(value: appState.ramUsagePercentage, total: 100)
+                            .tint(statusColor)
+
+                        HStack {
+                            Text("\(Constants.RamAlerts.currentUsage):")
+                                .bold()
+                            Spacer()
+                            Text(percentageText)
+                                .foregroundColor(statusColor)
+                        }
+
+                        HStack {
+                            Text("\(Constants.RamAlerts.threshold):")
+                                .bold()
+                            Spacer()
+                            Text("\(String(format: "%.1f", appState.preferences.ramAlertThreshold))%")
+                        }
+
+                        HStack {
+                            Text("\(Constants.RamAlerts.interval):")
+                                .bold()
+                            Spacer()
+                            Text("\(appState.preferences.ramAlertCheckIntervalMinutes) min")
+                        }
+
+                        HStack {
+                            Text("\(Constants.RamAlerts.cooldown):")
+                                .bold()
+                            Spacer()
+                            Text("\(appState.preferences.ramAlertCooldownMinutes) min")
+                        }
+
+                        HStack {
+                            Text("\(Constants.RamAlerts.configuration):")
+                                .bold()
+                            Spacer()
+                            Text(appState.isRAMAlertConfigured ? Constants.RamAlerts.enabled : Constants.RamAlerts.disabled)
+                                .foregroundColor(appState.isRAMAlertConfigured ? .ScGreen : .orange)
+                        }
+
+                        if !appState.isRAMAlertConfigured {
+                            Text(Constants.RamAlerts.missingConfiguration)
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                        }
+
+                        HStack {
+                            Text("\(Constants.RamAlerts.lastAlert):")
+                                .bold()
+                            Spacer()
+                            Text(formattedLastAlertDate)
+                                .font(.caption)
+                                .multilineTextAlignment(.trailing)
+                        }
+
+                        Text(appState.ramAlertStatusMessage)
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+
+                        HStack(spacing: 10) {
+                            ScButton(Constants.RamAlerts.checkNow) {
+                                appState.refreshRAMAlertStatus()
+                            }
+
+                            ScButton(Constants.RamAlerts.sendTestAlert) {
+                                appState.sendTestRAMAlert()
+                            }
+                        }
+                    }
+                    .padding(.horizontal)
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 20)
+            .padding(.bottom, 20)
+        }
+        .onAppear {
+            appState.refreshRAMAlertStatus()
+        }
     }
 }
 

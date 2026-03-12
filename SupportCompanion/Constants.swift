@@ -172,6 +172,24 @@ enum Constants {
         static let identity = String(localized: "Nav.Identity", defaultValue: "Identity", comment: "Label for identity navigation")
         static let apps = String(localized: "Nav.Apps", defaultValue: "Apps", comment: "Label for apps navigation")
         static let selfService = String(localized: "Nav.SelfService", defaultValue: "Self Service", comment: "Label for self service navigation")
+        static let ramAlerts = String(localized: "Nav.RamAlerts", defaultValue: "RAM Alerts", comment: "Label for RAM alerts navigation")
+    }
+
+    enum RamAlerts {
+        static let cardTitle = String(localized: "RamAlerts.CardTitle", defaultValue: "RAM Usage Jira Alerts", comment: "Title for RAM alert section")
+        static let currentUsage = String(localized: "RamAlerts.CurrentUsage", defaultValue: "Current usage", comment: "Current RAM usage label")
+        static let threshold = String(localized: "RamAlerts.Threshold", defaultValue: "Alert threshold", comment: "RAM threshold label")
+        static let cooldown = String(localized: "RamAlerts.Cooldown", defaultValue: "Cooldown", comment: "RAM cooldown label")
+        static let interval = String(localized: "RamAlerts.Interval", defaultValue: "Check interval", comment: "RAM check interval label")
+        static let configuration = String(localized: "RamAlerts.Configuration", defaultValue: "Configuration", comment: "RAM alert configuration label")
+        static let missingConfiguration = String(localized: "RamAlerts.MissingConfiguration", defaultValue: "Configure Jira base URL, project key, email and API token to enable automatic issue creation.", comment: "Missing Jira configuration message")
+        static let enabled = String(localized: "RamAlerts.Enabled", defaultValue: "Enabled", comment: "Enabled label")
+        static let disabled = String(localized: "RamAlerts.Disabled", defaultValue: "Disabled", comment: "Disabled label")
+        static let checkNow = String(localized: "RamAlerts.CheckNow", defaultValue: "Check now", comment: "Check RAM now button title")
+        static let sendTestAlert = String(localized: "RamAlerts.SendTestAlert", defaultValue: "Send test Jira alert", comment: "Test Jira alert button title")
+        static let lastAlert = String(localized: "RamAlerts.LastAlert", defaultValue: "Last alert", comment: "Last alert timestamp label")
+        static let noAlertsYet = String(localized: "RamAlerts.NoAlertsYet", defaultValue: "No alerts sent yet.", comment: "No alerts sent message")
+        static let awaitingThreshold = String(localized: "RamAlerts.AwaitingThreshold", defaultValue: "RAM is below threshold, no Jira alert sent.", comment: "Below threshold status message")
     }
     
     enum DeviceInfo {

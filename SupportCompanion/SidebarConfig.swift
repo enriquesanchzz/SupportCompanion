@@ -117,5 +117,15 @@ func generateSidebarItems(preferences: Preferences, stateManager: WebViewStateMa
         )
     }
     
+    if preferences.menuShowRamAlerts {
+        items.append(
+            SidebarItem(
+                label: Constants.Navigation.ramAlerts,
+                systemImage: "memorychip.fill",
+                destination: AnyView(RamAlertsSectionView())
+            )
+        )
+    }
+
     return items
 }

@@ -44,6 +44,23 @@ struct ActionHelpers {
         }
     }
     
+    enum JiraAlertError: LocalizedError {
+        case invalidConfiguration(String)
+        case invalidURL
+        case requestFailed(statusCode: Int, details: String)
+
+        var errorDescription: String? {
+            switch self {
+            case .invalidConfiguration(let details):
+                return details
+            case .invalidURL:
+                return "Invalid Jira URL configuration."
+            case .requestFailed(let statusCode, let details):
+                return "Jira request failed (\(statusCode)): \(details)"
+            }
+        }
+    }
+
     static func handleResult(
         operationName: String,
         result: OperationResult,
@@ -128,6 +145,130 @@ struct ActionHelpers {
         }
     }
     
+    static func sendHighRAMAlertToJira(
+        baseURL: String,
+        projectKey: String,
+        issueType: String,
+        email: String,
+        apiToken: String,
+        ramUsagePercentage: Double,
+        threshold: Double,
+        hostName: String,
+        serialNumber: String,
+        model: String,
+        osVersion: String,
+        ipAddress: String
+    ) async -> OperationResult {
+        let trimmedBaseURL = baseURL.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedProjectKey = projectKey.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedIssueType = issueType.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            ? "Task"
+            : issueType.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedToken = apiToken.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        guard !trimmedBaseURL.isEmpty,
+              !trimmedProjectKey.isEmpty,
+              !trimmedEmail.isEmpty,
+              !trimmedToken.isEmpty else {
+            return .failure(
+                JiraAlertError.invalidConfiguration(
+                    "Missing Jira settings. Required: base URL, project key, email, and API token."
+                )
+            )
+        }
+
+        guard let url = URL(string: "\(trimmedBaseURL)/rest/api/3/issue") else {
+            return .failure(JiraAlertError.invalidURL)
+        }
+
+        let summary = String(
+            format: "High RAM usage detected on %@ (%.1f%%)",
+            hostName,
+            ramUsagePercentage
+        )
+
+        let descriptionText = """
+        Support Companion detected RAM usage above threshold.
+        Host: \(hostName)
+        Serial: \(serialNumber)
+        Model: \(model)
+        OS Version: \(osVersion)
+        IP Address: \(ipAddress)
+        RAM Usage: \(String(format: "%.1f", ramUsagePercentage))%
+        Threshold: \(String(format: "%.1f", threshold))%
+        User: \(NSUserName())
+        Timestamp: \(ISO8601DateFormatter().string(from: Date()))
+        """
+
+        let payload: [String: Any] = [
+            "fields": [
+                "project": [
+                    "key": trimmedProjectKey
+                ],
+                "summary": summary,
+                "issuetype": [
+                    "name": trimmedIssueType
+                ],
+                "description": [
+                    "type": "doc",
+                    "version": 1,
+                    "content": [
+                        [
+                            "type": "paragraph",
+                            "content": [
+                                [
+                                    "type": "text",
+                                    "text": descriptionText
+                                ]
+                            ]
+                        ]
+                    ]
+                ],
+                "labels": ["support-companion", "high-ram-alert"]
+            ]
+        ]
+
+        guard let jsonData = try? JSONSerialization.data(withJSONObject: payload) else {
+            return .failure(
+                JiraAlertError.invalidConfiguration("Failed to serialize Jira payload.")
+            )
+        }
+
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        let credentials = Data("\(trimmedEmail):\(trimmedToken)".utf8).base64EncodedString()
+        request.setValue("Basic \(credentials)", forHTTPHeaderField: "Authorization")
+        request.httpBody = jsonData
+
+        do {
+            let (data, response) = try await URLSession.shared.data(for: request)
+
+            guard let httpResponse = response as? HTTPURLResponse else {
+                return .failure(
+                    JiraAlertError.requestFailed(statusCode: -1, details: "No HTTP response from Jira.")
+                )
+            }
+
+            guard httpResponse.statusCode == 201 else {
+                let responseText = String(data: data, encoding: .utf8) ?? "No response body."
+                return .failure(
+                    JiraAlertError.requestFailed(statusCode: httpResponse.statusCode, details: responseText)
+                )
+            }
+
+            if let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+               let issueKey = object["key"] as? String {
+                return .success("Created Jira issue \(issueKey)")
+            }
+
+            return .success("Created Jira issue successfully.")
+        } catch {
+            return .failure(error)
+        }
+    }
+
     static func reboot(completion: @escaping (OperationResult) -> Void) async {
         cancelShutdown()
         
