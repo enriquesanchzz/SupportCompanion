@@ -66,6 +66,8 @@ class Preferences: ObservableObject {
     @AppStorage("MenuShowCompanyPortal") var menuShowCompanyPortal: Bool = true
     
     @AppStorage("MenuShowKnowledgeBase") var menuShowKnowledgeBase: Bool = true
+
+    @AppStorage("MenuShowRamAlerts") var menuShowRamAlerts: Bool = true
     
     @AppStorage("KnowledgeBaseUrl") var knowledgeBaseUrl: String = ""
 
@@ -131,8 +133,30 @@ class Preferences: ObservableObject {
     // MARK: - Support info
     
     @AppStorage("SupportEmail") var supportEmail: String = ""
-    
+
     @AppStorage("SupportPhone") var supportPhone: String = ""
+
+    // MARK: - RAM alerts
+
+    @AppStorage("RamAlertEnabled") var ramAlertEnabled: Bool = true
+
+    @AppStorage("RamAlertThreshold") var ramAlertThreshold: Double = 75
+
+    @AppStorage("RamAlertCheckIntervalMinutes") var ramAlertCheckIntervalMinutes: Int = 5
+
+    @AppStorage("RamAlertCooldownMinutes") var ramAlertCooldownMinutes: Int = 60
+
+    @AppStorage("RamAlertJiraBaseURL") var ramAlertJiraBaseURL: String = ""
+
+    @AppStorage("RamAlertJiraProjectKey") var ramAlertJiraProjectKey: String = ""
+
+    @AppStorage("RamAlertJiraIssueType") var ramAlertJiraIssueType: String = "Task"
+
+    @AppStorage("RamAlertJiraEmail") var ramAlertJiraEmail: String = ""
+
+    @AppStorage("RamAlertJiraApiToken") var ramAlertJiraApiToken: String = ""
+
+    @AppStorage("RamAlertLastSentAt") var ramAlertLastSentAt: String = ""
 
     // MARK: - Elevate privileges
 
@@ -299,6 +323,7 @@ class Preferences: ObservableObject {
             "MenuShowSelfService": true,
             "MenuShowCompanyPortal": true,
             "MenuShowKnowledgeBase": true,
+            "MenuShowRamAlerts": true,
             "KnowledgeBaseUrl": "",
             "SupportPageUrl": "",
             "ChangePasswordMode": "",
@@ -310,7 +335,17 @@ class Preferences: ObservableObject {
             "DesktopInfoFontSize": 14,
             "DesktopInfoLevel": 4,
             "SupportEmail": "",
-            "SupportPhone": ""
+            "SupportPhone": "",
+            "RamAlertEnabled": true,
+            "RamAlertThreshold": 75.0,
+            "RamAlertCheckIntervalMinutes": 5,
+            "RamAlertCooldownMinutes": 60,
+            "RamAlertJiraBaseURL": "",
+            "RamAlertJiraProjectKey": "",
+            "RamAlertJiraIssueType": "Task",
+            "RamAlertJiraEmail": "",
+            "RamAlertJiraApiToken": "",
+            "RamAlertLastSentAt": ""
         ]
     }
 
